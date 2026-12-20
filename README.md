@@ -285,7 +285,7 @@ happens: a key in a public repository, a thief without any leak, or a false trai
 
 ## Tests
 
-`uv run pytest` starts its own PostgreSQL. 177 tests, among them:
+`uv run pytest` starts its own PostgreSQL. 178 tests, among them:
 
 - honest behaviour wins no bet on average: the sum over every possible outcome, not a sample
 - the expected loss against a numerical integral over all moments at which a thief could arrive

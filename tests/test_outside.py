@@ -88,6 +88,26 @@ async def test_whoever_tries_a_decoy_opens_a_case_and_learns_nothing(
     assert private.status_code == 404
 
 
+async def test_a_removed_decoy_takes_its_case_along_but_not_the_record(
+    db: Database, settings: Settings, client: httpx.AsyncClient
+) -> None:
+    team = await make_team(db, settings)
+    body = {"name": "Old wiki password", "kind": "api", "place": "Wiki page"}
+    decoy = await post(client, team, f"{team.url}/decoys", body)
+    token = decoy["snippet"].split("/api/trap/")[1].split()[0]
+    used = await client.get(f"/api/trap/{token}")
+    assert (await get(client, team, f"{team.url}/cases"))["total"] == 1
+
+    gone = await client.delete(f"/api/decoys/{decoy['id']}", headers=team.headers)
+    assert gone.status_code == 200, gone.text
+    assert await get(client, team, f"{team.url}/decoys") == []
+    assert (await get(client, team, f"{team.url}/cases"))["total"] == 0
+    later = await client.get(f"/api/trap/{token}")
+    assert (later.status_code, later.json()) == (used.status_code, used.json())  # nobody can tell
+    assert "Decoy removed" in str(await get(client, team, f"{team.url}/audit"))
+    assert (await get(client, team, f"{team.url}/audit/check"))["ok"]
+
+
 # -- webhooks --------------------------------------------------------------------------------------
 
 
