@@ -157,6 +157,7 @@ async def attack(
                 style="quiet",
                 network="home",
                 via="other",
+                abroad=True,  # a visitor wants to see the alarm, not the one thief who gets away
             )
         else:
             rng = random.Random(f"trail:{hour}")

@@ -21,7 +21,7 @@ from app.modules.leaks.schemas import (
     SecretRow,
     SecretsOut,
 )
-from app.modules.public.present import facts_out, layers_out, reasons_out, rule_name
+from app.modules.public.present import chance, facts_out, layers_out, reasons_out, rule_name
 from app.modules.threats.models import Credential
 from app.modules.threats.schemas import CredentialRef
 from app.modules.threats.service import credential_detail
@@ -99,7 +99,7 @@ async def secret_rows(session: AsyncSession, secrets: Sequence[Secret]) -> list[
                 name=rule_name(s.rule),
                 provider=s.provider,
                 mask=s.mask,
-                probability=round(s.probability, 4),
+                probability=chance(s.probability),
                 verdict=s.verdict,  # type: ignore[arg-type]
                 status=s.status,  # type: ignore[arg-type]
                 is_public=s.is_public,

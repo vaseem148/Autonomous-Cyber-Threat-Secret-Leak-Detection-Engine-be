@@ -121,8 +121,12 @@ def add_theft(
     style: str,
     network: str,
     via: str,
+    abroad: bool = False,
 ) -> dict[str, Any]:
-    """`generation`: which value of the key was stolen; 0 is the one that is valid at `start`."""
+    """`generation`: which value of the key was stolen; 0 is the one that is valid at `start`.
+
+    Some quiet thieves sit in the country of the company and are hard to tell from a colleague, unless
+    the thief has to be `abroad`."""
     number = len(story["thefts"]) + 1
     rng = random.Random(f"theft:{key}:{start:.3f}:{number}")
     name = {
@@ -132,7 +136,8 @@ def add_theft(
         "home": "Home internet",
         "office": "Office network",
     }[network]
-    country = rng.choice(co.FAR) if style != "quiet" or rng.random() < 0.7 else "AE"
+    far = abroad or style != "quiet" or rng.random() < 0.7
+    country = rng.choice(co.FAR) if far else "AE"
     theft = {
         "id": number,
         "key": key,

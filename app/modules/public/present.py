@@ -66,6 +66,11 @@ def layers_out(layers: Iterable[str]) -> list[Text]:
     return [both(LAYER_TEXT[layer]) for layer in layers if layer in LAYER_TEXT]
 
 
+def chance(probability: float) -> float:
+    """A judgement is never certain, and rounding must not say that it is."""
+    return min(0.9999, max(0.0001, round(probability, 4)))
+
+
 def finding_out(finding: Finding) -> ScanFinding:
     return ScanFinding(
         rule=finding.rule,
@@ -77,7 +82,7 @@ def finding_out(finding: Finding) -> ScanFinding:
         length=finding.length,
         layers=layers_out(finding.layers),
         facts=facts_out(finding.facts),
-        probability=round(finding.probability, 4),
+        probability=chance(finding.probability),
         verdict=finding.verdict,  # type: ignore[arg-type]
         reasons=reasons_out({"key": r.key, "weight": r.weight} for r in finding.reasons),
         regex_hit=finding.regex_hit,
